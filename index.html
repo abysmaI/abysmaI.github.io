@@ -1,278 +1,421 @@
-
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html>
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>suicide</title>
-
 <style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    cursor: crosshair;
-}
+  html,body{margin:0;height:100%;background:#06000a;overflow:hidden}
+  #wrap{position:relative;z-index:1;height:100%;display:flex;align-items:center;justify-content:center}
+  #stage{position:relative;display:inline-block;font-size:0;line-height:0}
+  #screen{margin:0;font:10px/0.95 "Droid Sans Mono","Courier New",monospace;white-space:pre}
+  #screen span{text-shadow:0 0 5px currentColor}
 
-body {
-    background: #050505;
-    color: #ddd;
-    min-height: 100vh;
-    overflow: hidden;
-    font-family: Arial, sans-serif;
-}
+  #wipe{position:absolute;left:-8%;right:-8%;top:0;height:0;pointer-events:none;z-index:2;
+        will-change:transform;mix-blend-mode:screen;opacity:.9;
+        background:linear-gradient(180deg,
+          transparent 0%,
+          rgba(255,45,85,.04) 9%,
+          rgba(255,107,138,.13) 14%,
+          rgba(255,190,205,.34) 16%,
+          rgba(255,255,255,.52) 16.7%,
+          rgba(255,120,150,.26) 19%,
+          rgba(255,60,95,.12) 26%,
+          rgba(200,20,60,.05) 45%,
+          transparent 100%);
+        filter:blur(1.4px) saturate(1.25)}
 
-body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 5;
-    opacity: .12;
-    background: repeating-linear-gradient(
-        transparent 0px,
-        transparent 2px,
-        #000 3px
-    );
-}
+  #hot{position:absolute;left:-8%;right:-8%;top:0;height:2px;pointer-events:none;z-index:3;
+       will-change:transform,opacity;mix-blend-mode:screen;
+       background:linear-gradient(90deg,transparent,#ff2d55 9%,#ff8fa3 33%,#fff 50%,#8ff6ff 67%,#00b8d4 91%,transparent);
+       box-shadow:0 0 6px #ff2d55,0 0 18px rgba(255,45,85,.65),0 0 46px rgba(255,0,60,.3);
+       filter:blur(.4px)}
 
-#light {
-    position: fixed;
-    width: 400px;
-    height: 400px;
-    border-radius: 50%;
-    pointer-events: none;
-    background: radial-gradient(
-        circle,
-        rgba(110, 15, 30, .09),
-        transparent 70%
-    );
-    transform: translate(-50%, -50%);
-    z-index: 0;
-}
+  #v,#c{position:fixed;left:-8px;top:-8px;width:2px;height:2px;opacity:0;pointer-events:none;display:block}
+  #c{display:none}
 
-#particles {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 0;
-}
+  #scrim{position:fixed;left:0;right:0;top:0;height:48vh;z-index:4;pointer-events:none;
+         background:radial-gradient(125% 105% at 50% 0%,rgba(6,0,10,.94),rgba(6,0,10,.58) 46%,transparent 80%)}
 
-header {
-    position: relative;
-    z-index: 2;
-    display: flex;
-    justify-content: space-between;
-    padding: 32px 8%;
-    color: #505050;
-    font: 10px monospace;
-    letter-spacing: 2px;
-}
+  #title{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;
+         justify-content:flex-start;padding-top:3vh;pointer-events:none;
+         mix-blend-mode:screen;perspective:700px}
+  #banner{position:relative;margin:0;white-space:pre;font-style:normal;
+          font-family:"Droid Sans Mono","Courier New",monospace;
+          font-size:20px;line-height:1;color:#fff;
+          will-change:transform,opacity,text-shadow;transform-origin:50% 30%}
+  #banner div{white-space:pre;will-change:transform}
+  #banner i{display:inline-block;font-style:normal;will-change:transform}
+  #banner .r{color:#ff2d55;text-shadow:0 0 8px #ff003c}
+  #banner .d{color:#ffb8c6}
+  #banner .g{color:#8ff6ff}
 
-main {
-    position: absolute;
-    top: 47%;
-    left: 12%;
-    transform: translateY(-50%);
-    z-index: 2;
-    animation: appear 1.5s ease both;
-}
+  #scan{position:absolute;left:-3%;right:-3%;top:-6%;height:3px;pointer-events:none;
+        background:linear-gradient(180deg,transparent,rgba(255,107,138,.35) 30%,#fff 50%,rgba(255,107,138,.35) 70%,transparent);
+        box-shadow:0 0 12px rgba(255,45,85,.6);
+        filter:blur(.7px);opacity:.55;animation:scan 3.4s cubic-bezier(.45,0,.55,1) infinite alternate}
+  @keyframes scan{0%{top:-6%}100%{top:104%}}
 
-.date {
-    color: #873b46;
-    font: 10px monospace;
-    letter-spacing: 4px;
-    margin-bottom: 35px;
-    animation: flicker 5s infinite;
-}
+  #drip{margin:0;white-space:pre;font-family:"Droid Sans Mono","Courier New",monospace;
+        font-size:20px;line-height:1;color:#c2002a;
+        text-shadow:0 0 6px #ff003c,0 0 16px #7a0018;opacity:.85}
 
-h1 {
-    font-family: Georgia, serif;
-    font-size: clamp(38px, 8vw, 75px);
-    font-weight: normal;
-    line-height: 1.35;
-    letter-spacing: 1px;
-    color: #dedede;
-    text-shadow: 0 0 25px rgba(120, 0, 20, .12);
-}
-
-.message {
-    color: #666;
-    font-size: 12px;
-    line-height: 2;
-    margin-top: 30px;
-    max-width: 340px;
-}
-
-.divider {
-    width: 35px;
-    height: 1px;
-    background: #78333e;
-    margin-top: 30px;
-    transition: width .5s ease;
-}
-
-main:hover .divider {
-    width: 90px;
-}
-
-footer {
-    position: fixed;
-    bottom: 30px;
-    left: 8%;
-    z-index: 2;
-    color: #393939;
-    font: 9px monospace;
-    letter-spacing: 3px;
-}
-
-.dot {
-    position: absolute;
-    width: 2px;
-    height: 2px;
-    background: #85404a;
-    border-radius: 50%;
-    opacity: .5;
-    animation: float linear infinite;
-}
-
-.ripple {
-    position: fixed;
-    width: 8px;
-    height: 8px;
-    border: 1px solid #8b3444;
-    border-radius: 50%;
-    pointer-events: none;
-    z-index: 10;
-    animation: ripple .8s ease-out forwards;
-}
-
-@keyframes appear {
-    from {
-        opacity: 0;
-        transform: translateY(-43%);
-        filter: blur(5px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(-50%);
-        filter: blur(0);
-    }
-}
-
-@keyframes flicker {
-    0%, 94%, 96%, 100% { opacity: 1; }
-    95% { opacity: .4; }
-}
-
-@keyframes float {
-    from {
-        transform: translateY(0);
-        opacity: 0;
-    }
-    20% { opacity: .5; }
-    to {
-        transform: translateY(-100vh);
-        opacity: 0;
-    }
-}
-
-@keyframes ripple {
-    to {
-        width: 65px;
-        height: 65px;
-        opacity: 0;
-        transform: translate(-50%, -50%);
-    }
-}
-
-@media(max-width: 600px) {
-    header {
-        padding: 25px 7%;
-    }
-
-    main {
-        left: 7%;
-        right: 7%;
-    }
-
-    footer {
-        left: 7%;
-    }
-}
-
-@media(prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
-        animation-duration: .01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: .01ms !important;
-    }
-}
+  #hint{position:fixed;left:12px;bottom:12px;z-index:8;padding:6px 9px;pointer-events:none;
+        font:11px/1.3 "Droid Sans Mono","Courier New",monospace;color:#ffb8c6;
+        background:rgba(20,0,8,.62);border:1px solid rgba(255,45,85,.28)}
+  #hint.ok{color:#8ff6ff;border-color:rgba(143,246,255,.3)}
+  #err{position:fixed;left:12px;bottom:44px;z-index:9;display:none;max-width:62ch;
+       padding:9px 11px;color:#ff2d55;font:12px/1.45 "Droid Sans Mono","Courier New",monospace;
+       background:rgba(20,0,8,.86);border:1px solid #4a0016;white-space:pre-wrap}
 </style>
 </head>
-
 <body>
-
-<div id="light"></div>
-<div id="particles"></div>
-
-<header>
-    <span>PERSONAL PAGE</span>
-    <span>01 — 01</span>
-</header>
-
-<main>
-    <div class="date">A NOTE TO SOMEONE</div>
-
-    <h1>
-        𝖎 𝖜𝖎𝖘𝖍<br>
-        𝖎𝖙 𝖜𝖆𝖘<br>
-        𝖉𝖎𝖋𝖋𝖊𝖗𝖊𝖓𝖙.
-    </h1>
-
-    <p class="message">
-        i don't really know how to explain
-        everything i've been feeling.
-        maybe someday i'll find the words.
-    </p>
-
-    <div class="divider"></div>
-</main>
-
-<footer>© SUICIDE — 2026</footer>
+<video id="v" src="jeff.mp4" loop muted playsinline autoplay></video>
+<audio id="a" src="song.mp3" loop preload="auto"></audio>
+<canvas id="c"></canvas>
+<div id="wrap"><div id="stage"><pre id="screen">loading&hellip;</pre><div id="wipe"></div><div id="hot"></div></div></div>
+<div id="scrim"></div>
+<div id="title" aria-label="suicide">
+  <pre id="banner"></pre>
+  <pre id="drip"></pre>
+  <div id="scan"></div>
+</div>
+<div id="hint">audio: waiting for a click</div>
+<div id="err"></div>
 
 <script>
-const light = document.getElementById("light");
-const particles = document.getElementById("particles");
+const v = document.getElementById('v');
+const a = document.getElementById('a');
+const c = document.getElementById('c');
+const ctx = c.getContext('2d', { willReadFrequently: true });
+const screen = document.getElementById('screen');
+const wipe = document.getElementById('wipe');
+const hot = document.getElementById('hot');
+const err = document.getElementById('err');
+const hint = document.getElementById('hint');
 
-document.addEventListener("mousemove", e => {
-    light.style.left = e.clientX + "px";
-    light.style.top = e.clientY + "px";
+const RAMP = " .`'´-:_,^=;><+!rc*/z?sLTv)J7(|Fi{C}fI31tlu[neoZ5Yxjya]2ESwqkP6h9d4VpOGbUAKXHm8RD#$Bg0MNWQ%&@¥§µ¶ΩπΣ≈≡±÷×¿¡«»‹›¤†‡";
+const LEVELS = 16;
+const CHARS = Array.from({length: LEVELS}, (_, i) => RAMP[(i * (RAMP.length - 1) / (LEVELS - 1)) | 0]);
+const COLORS = Array.from({length: LEVELS}, (_, i) => {
+  const t = i / (LEVELS - 1);
+  return `rgb(${220 + 35 * t | 0},${20 + 235 * t | 0},${60 + 195 * t | 0})`;
 });
 
-for (let i = 0; i < 35; i++) {
-    const dot = document.createElement("div");
-    dot.className = "dot";
+const q = new URLSearchParams(location.search);
+let COLS = Math.min(Math.max(+q.get('cols') || 100, 40), 260);
+let FPS = Math.min(Math.max(+q.get('fps') || 30, 8), 60);
 
-    dot.style.left = Math.random() * 100 + "vw";
-    dot.style.top = Math.random() * 100 + "vh";
-    dot.style.animationDuration = (12 + Math.random() * 20) + "s";
-    dot.style.animationDelay = (-Math.random() * 20) + "s";
-
-    particles.appendChild(dot);
+const notes = [];
+function note(msg) {
+  if (notes.includes(msg)) return;
+  notes.push(msg);
+  err.textContent = notes.join('\n\n');
+  err.style.display = 'block';
 }
 
-document.addEventListener("click", e => {
-    const ripple = document.createElement("div");
-    ripple.className = "ripple";
-    ripple.style.left = e.clientX + "px";
-    ripple.style.top = e.clientY + "px";
+const ART = [
+  ".####.  ##..##  ###  .####.  ###  ...###  .####.",
+  "##..##  ##..##  .#.  ##..##  .#.  ...###  ##..##",
+  ".##...  ##..##  .#.  ##....  .#.  ...###  ######",
+  "..##..  ##..##  .#.  ##....  .#.  ##.###  ##....",
+  "##..##  ##..##  .#.  ##..##  .#.  ##..##  ##..##",
+  ".####.  .####.  ###  .####.  ###  .#####  .####.",
+];
+const ROWS = ART.length, CW = ART[0].length;
+const GLYPH = Array.from("#%&@$*/|\\+=<>[]{}()1iIlL0OQZ25~:¥§µΩΣ≈≡±÷×¿¡«»░▒▓◊¤†‡");
+const CORE  = Array.from("#%&@$8BMWQ0OZ¥§▓◊");
+const DRIP_ROWS = 12;
 
-    document.body.appendChild(ripple);
+const banner = document.getElementById('banner');
+const dripEl = document.getElementById('drip');
 
-    setTimeout(() => ripple.remove(), 900);
+const h32 = (x, y) => {
+  let n = x * 374761393 + y * 668265263;
+  n = (n ^ (n >> 13)) * 1274126177;
+  return ((n ^ (n >> 16)) >>> 0) / 4294967296;
+};
+
+let burst = 0;
+const T0 = performance.now();
+const drips = [];
+const sliceAmt = new Float32Array(ROWS);
+const kick = p => { burst = Math.min(2.4, burst + p); };
+
+let prevT = performance.now();
+let bannerAcc = 0;
+let rot = 0, rotV = 0;
+
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.05, Math.max(0.001, (now - prevT) / 1000));
+  prevT = now;
+  const k = dt * 60;
+  const t = now / 1000;
+  burst *= Math.pow(0.9, k);
+  const dec = Math.min(1, (now - T0) / 1400);
+
+  const flick = 0.86 + 0.075 * Math.sin(t * 13.1) + 0.045 * Math.sin(t * 31.7 + 1.3)
+              + 0.03 * Math.sin(t * 7.3 + 4.1);
+  banner.style.opacity = Math.max(0.32, flick - burst * 0.16).toFixed(3);
+
+  rotV += (Math.sin(t * 11.3) * 0.6 + Math.sin(t * 17.7 + 2.1) * 0.4) * burst * k * 0.12;
+  rotV *= Math.pow(0.86, k);
+  rot += rotV * k;
+  const ox = ((0.8 + burst * 6) * (0.55 + 0.45 * Math.sin(t * 9.3))) | 0;
+  banner.style.textShadow =
+    `${-ox}px 0 #ff003c, ${ox}px 0 #00e0ff, 0 0 9px #ff2d55, 0 0 34px #a8002a`;
+  banner.style.transform =
+    `scale(${(1 + Math.sin(t * 1.7) * 0.007 + burst * 0.022).toFixed(4)}) ` +
+    `rotate(${(Math.sin(t * 0.8) * 0.12 + rot).toFixed(3)}deg)`;
+
+  for (let y = 0; y < ROWS; y++) sliceAmt[y] *= Math.pow(0.82, k);
+  const spawn = 1 - Math.pow(1 - Math.min(0.9, burst * 0.4), k);
+  for (let y = 0; y < ROWS; y++) if (Math.random() < spawn) sliceAmt[y] = 1;
+
+  bannerAcc += dt;
+  if (bannerAcc >= 1 / 30) {
+    bannerAcc = 0;
+    let out = '';
+    for (let y = 0; y < ROWS; y++) {
+      const shift = Math.round(sliceAmt[y] * Math.sin(t * 37 + y * 2.7) * 5);
+      let line = '';
+      for (let x = 0; x < CW; x++) {
+        const on = ART[y][x] === '#';
+        const h = h32(x, y);
+        if (!on || h > dec) {
+          line += (on && Math.random() < burst * 0.55)
+            ? `<span class="g">${GLYPH[(Math.random() * GLYPH.length) | 0]}</span>` : ' ';
+          continue;
+        }
+        const wy = Math.sin(t * 2.4 + x * 0.32) * 2.6 + Math.sin(t * 1.1 + y * 0.9) * 1.3;
+        const r = Math.random();
+        let cell;
+        if (r < 0.05 + burst * 0.45) {
+          cell = `<span class="r">${GLYPH[(Math.random() * GLYPH.length) | 0]}</span>`;
+        } else {
+          const cls = r < 0.10 ? ' class="r"' : (r < 0.26 ? ' class="d"' : '');
+          cell = `<span${cls}>${CORE[(h * 997 | 0) % CORE.length]}</span>`;
+        }
+        line += `<i style="transform:translateY(${wy.toFixed(1)}px)">${cell}</i>`;
+      }
+      out += `<div style="transform:translateX(${shift}px)">${line}</div>`;
+    }
+    banner.innerHTML = out;
+  }
+
+  if (dec >= 1 && drips.length < 16 && Math.random() < 0.13 * k) {
+    drips.push({ x: (Math.random() * CW) | 0, y: 0, v: 0.12 + Math.random() * 0.38,
+                 len: 1 + (Math.random() * 4 | 0) });
+  }
+  if (drips.length) {
+    const grid = Array.from({length: DRIP_ROWS}, () => new Array(CW).fill(' '));
+    for (let i = drips.length - 1; i >= 0; i--) {
+      const d = drips[i];
+      d.y += d.v * k;
+      const head = d.y | 0;
+      for (let j = 0; j < d.len; j++) {
+        const yy = head - j;
+        if (yy >= 0 && yy < DRIP_ROWS) grid[yy][d.x] = j === 0 ? '|' : (j < d.len - 1 ? ':' : "'");
+      }
+      if (head - d.len > DRIP_ROWS) drips.splice(i, 1);
+    }
+    dripEl.textContent = grid.map(r => r.join('')).join('\n');
+  }
+}
+requestAnimationFrame(frame);
+
+const LEAD = 1.6;
+const TAIL = 8.0;
+const SWEEP = 6.4;
+let curFs = 10;
+
+function fit() {
+  const rows = Math.max(1, Math.round(COLS * 0.5625 * 0.5));
+  const fs = Math.min(innerWidth / (COLS * 0.62), innerHeight / (rows * 0.95));
+  curFs = fs;
+  screen.style.fontSize = fs + 'px';
+
+  const fb = Math.max(3, Math.min(innerWidth * 0.9 / (CW * 0.6), innerHeight * 0.26 / ROWS, 58));
+  banner.style.fontSize = fb + 'px';
+  dripEl.style.fontSize = fb + 'px';
+}
+fit();
+addEventListener('resize', fit);
+
+const smooth = u => u * u * (3 - 2 * u);
+
+function renderFrame() {
+  const vw = v.videoWidth, vh = v.videoHeight;
+  if (!vw || v.paused) return;
+
+  const cols = COLS;
+  const rows = Math.max(1, Math.round(vh / vw * cols * 0.5));
+  if (c.width !== cols || c.height !== rows) { c.width = cols; c.height = rows; }
+
+  ctx.drawImage(v, 0, 0, cols, rows);
+
+  let data;
+  try {
+    data = ctx.getImageData(0, 0, cols, rows).data;
+  } catch (e) {
+    note('canvas read blocked — opened as file://, the browser taints the canvas.\nserve the folder over http (python3 -m http.server) or reload once.');
+    v.pause();
+    return;
+  }
+
+  const lvl = new Uint8Array(cols * rows);
+  for (let p = 0, q2 = 0; p < data.length; p += 4, q2++) {
+    lvl[q2] = (data[p] * 0.2126 + data[p + 1] * 0.7152 + data[p + 2] * 0.0722) * (LEVELS - 1) / 255 | 0;
+  }
+
+  const tNow = performance.now() / 1000;
+  const phase = (tNow / SWEEP) % 2;
+  const lin = phase < 1 ? phase : 2 - phase;
+  const eased = smooth(lin);
+  const dir = phase < 1 ? 1 : -1;
+  const head = -LEAD + eased * (rows + LEAD + TAIL);
+  const lineH = curFs * 0.95;
+  const speed = Math.min(1, 1.5 * 6 * lin * (1 - lin));
+
+  const core = (LEAD / (LEAD + TAIL) * 100).toFixed(1);
+  wipe.style.transformOrigin = `0 ${core}%`;
+  wipe.style.height = ((LEAD + TAIL) * lineH).toFixed(1) + 'px';
+  wipe.style.transform =
+    `translate3d(0,${((head - LEAD) * lineH).toFixed(2)}px,0) scaleY(${dir})`;
+  wipe.style.opacity = (0.45 + 0.5 * speed).toFixed(3);
+
+  hot.style.transform =
+    `translate3d(0,${(head * lineH - 1).toFixed(2)}px,0) scaleY(${dir})`;
+  hot.style.opacity = (0.28 + 0.72 * speed).toFixed(3);
+
+  let html = '';
+  for (let y = 0; y < rows; y++) {
+    const base = y * cols;
+    const signed = (y - head) * dir;
+    let e = 0;
+    if (signed < -LEAD) e = 0;
+    else if (signed < 0) e = smooth((signed + LEAD) / LEAD);
+    else if (signed < TAIL) e = 1 - smooth(signed / TAIL);
+
+    if (e > 0.002) {
+      if (e > 0.985) {
+        html += `<span style="color:#fff">${' '.repeat(cols)}</span>\n`;
+        continue;
+      }
+      let line = '';
+      for (let x = 0; x < cols; x++) {
+        const val = lvl[base + x];
+        if (h32(x, y + 977) < e * 0.97) { line += '<span> </span>'; continue; }
+        const spark = e > 0.06 && e < 0.9 && Math.random() < 0.07;
+        const col = spark ? '#fff' : COLORS[val];
+        line += `<span style="color:${col}">${spark ? GLYPH[(Math.random() * GLYPH.length) | 0] : CHARS[val]}</span>`;
+      }
+      html += line + '\n';
+      continue;
+    }
+
+    let start = 0, cur = lvl[base];
+    for (let x = 1; x < cols; x++) {
+      const val = lvl[base + x];
+      if (val !== cur) {
+        html += `<span style="color:${COLORS[cur]}">${CHARS[cur].repeat(x - start)}</span>`;
+        start = x; cur = val;
+      }
+    }
+    html += `<span style="color:${COLORS[cur]}">${CHARS[cur].repeat(cols - start)}</span>`;
+    html += '\n';
+  }
+  screen.innerHTML = html;
+}
+
+let last = 0, raf = 0;
+function tick(now) {
+  raf = requestAnimationFrame(tick);
+  if (now - last < 1000 / FPS) return;
+  last = now;
+  renderFrame();
+}
+
+let audioOn = false;
+
+async function ensureAudio() {
+  a.muted = false;
+  a.volume = 0.8;
+  try {
+    await a.play();
+    audioOn = true;
+    hint.textContent = 'audio: playing';
+    hint.className = 'ok';
+    err.style.display = 'none';
+  } catch (e) {
+    audioOn = false;
+    if (e.name === 'NotAllowedError') {
+      hint.textContent = 'audio: click anywhere to start';
+      hint.className = '';
+    } else {
+      note(`audio failed: ${e.name} — ${e.message}\nurl: ${a.currentSrc || a.src}\nis the file there and is it actually playable? try: ffprobe song.mp3`);
+    }
+  }
+}
+
+a.addEventListener('error', () => {
+  const e = a.error;
+  const why = e ? `code ${e.code}${e.message ? ' — ' + e.message : ''}` : 'unknown';
+  note(`song.mp3 did not load (${why})\nurl: ${a.currentSrc || a.src}\nis the file next to this page and is it actually mp3? try: ffprobe song.mp3`);
+  hint.textContent = 'audio: failed — see message';
+  hint.className = '';
 });
-</script>
 
+a.addEventListener('playing', () => {
+  audioOn = true;
+  hint.textContent = 'audio: playing';
+  hint.className = 'ok';
+  err.style.display = 'none';
+});
+
+a.addEventListener('pause', () => {
+  if (audioOn && a.paused) setTimeout(() => { if (a.paused) ensureAudio(); }, 300);
+});
+
+function gesture() {
+  ensureAudio();
+  if (v.paused) v.play().catch(() => note('video autoplay blocked — tap again'));
+}
+for (const ev of ['pointerdown', 'touchstart', 'click', 'keydown']) {
+  addEventListener(ev, gesture, { passive: true });
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && a.paused) ensureAudio();
+});
+
+v.addEventListener('playing', () => {
+  cancelAnimationFrame(raf);
+  raf = requestAnimationFrame(tick);
+});
+
+v.addEventListener('error', () => note('could not load jeff.mp4 — is it next to this page?'));
+
+addEventListener('keydown', e => {
+  if (e.key === ']') COLS = Math.min(COLS + 10, 260);
+  if (e.key === '[') COLS = Math.max(COLS - 10, 40);
+  if (e.key === '.') FPS = Math.min(FPS + 5, 60);
+  if (e.key === ',') FPS = Math.max(FPS - 5, 8);
+  if (e.key === 'g') kick(1.8);
+  if (e.key === 'm') {
+    a.muted = !a.muted;
+    hint.textContent = a.muted ? 'audio: muted (m)' : 'audio: playing';
+    hint.className = a.muted ? '' : 'ok';
+    if (!a.muted && a.paused) ensureAudio();
+  }
+  fit();
+});
+
+setInterval(() => { if (Math.random() < 0.55) kick(0.35 + Math.random() * 0.5); }, 2600);
+
+v.play().catch(() => {});
+ensureAudio();
+</script>
 </body>
 </html>

@@ -1,9 +1,10 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>suicide — a note</title>
+<title>suicide</title>
 
 <style>
 * {
@@ -13,45 +14,21 @@
     cursor: crosshair;
 }
 
-:root {
-    --void: #050505;
-    --bone: #dedede;
-    --blood: #8b3444;
-    --blood-dim: rgba(139, 52, 68, .22);
-    --ash: #6a6a6a;
-    --ash-dim: #393939;
-    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-    --serif: Georgia, "Times New Roman", serif;
-}
-
-html, body { height: 100%; }
-
 body {
-    background: var(--void);
-    color: var(--bone);
-    min-height: 100svh;
+    background: #050505;
+    color: #ddd;
+    min-height: 100vh;
     overflow: hidden;
-    font-family: var(--serif);
-    -webkit-font-smoothing: antialiased;
+    font-family: Arial, sans-serif;
 }
 
-/* ---------- atmosphere ---------- */
-
-.vignette {
+body::before {
+    content: "";
     position: fixed;
     inset: 0;
     pointer-events: none;
-    z-index: 3;
-    background:
-        radial-gradient(ellipse at 50% 45%, transparent 20%, rgba(0,0,0,.55) 78%, rgba(0,0,0,.9) 100%);
-}
-
-.scanlines {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 4;
-    opacity: .13;
+    z-index: 5;
+    opacity: .12;
     background: repeating-linear-gradient(
         transparent 0px,
         transparent 2px,
@@ -59,817 +36,252 @@ body {
     );
 }
 
-.scanbar {
+#light {
     position: fixed;
-    left: 0;
-    right: 0;
-    height: 140px;
-    z-index: 4;
-    pointer-events: none;
-    opacity: .5;
-    background: linear-gradient(
-        to bottom,
-        transparent,
-        rgba(139, 52, 68, .05) 45%,
-        rgba(139, 52, 68, .09) 50%,
-        rgba(139, 52, 68, .05) 55%,
-        transparent
-    );
-    animation: sweep 11s linear infinite;
-}
-
-.grain {
-    position: fixed;
-    inset: -60%;
-    z-index: 5;
-    pointer-events: none;
-    opacity: .045;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
-    animation: grain 7s steps(9) infinite;
-}
-
-/* ---------- ascii frame ---------- */
-
-.frame {
-    position: fixed;
-    inset: 14px;
-    z-index: 6;
-    pointer-events: none;
-    border: 1px solid var(--blood-dim);
-}
-
-.frame i {
-    position: absolute;
-    font: 11px/1 var(--mono);
-    color: rgba(139, 52, 68, .55);
-    font-style: normal;
-    animation: frameFlicker 6s ease-in-out infinite;
-}
-.frame i:nth-child(1) { top: -6px; left: -4px; }
-.frame i:nth-child(2) { top: -6px; right: -4px; animation-delay: .7s; }
-.frame i:nth-child(3) { bottom: -6px; left: -4px; animation-delay: 1.4s; }
-.frame i:nth-child(4) { bottom: -6px; right: -4px; animation-delay: 2.1s; }
-
-.frame b {
-    position: absolute;
-    font: 8px/1 var(--mono);
-    font-weight: normal;
-    letter-spacing: 3px;
-    color: rgba(139, 52, 68, .4);
-    white-space: nowrap;
-}
-.frame b.tl { top: 4px; left: 14px; }
-.frame b.br { bottom: 4px; right: 14px; }
-
-/* ---------- cursor light ---------- */
-
-#glow, #core {
-    position: fixed;
-    top: 0; left: 0;
-    pointer-events: none;
+    width: 400px;
+    height: 400px;
     border-radius: 50%;
-    z-index: 1;
+    pointer-events: none;
+    background: radial-gradient(
+        circle,
+        rgba(110, 15, 30, .09),
+        transparent 70%
+    );
     transform: translate(-50%, -50%);
-    will-change: transform, opacity;
-}
-#glow {
-    width: 460px; height: 460px;
-    background: radial-gradient(circle, rgba(130, 18, 36, .12), rgba(80, 10, 20, .05) 42%, transparent 70%);
-}
-#core {
-    width: 14px; height: 14px;
-    background: radial-gradient(circle, rgba(255, 235, 235, .9), rgba(139, 52, 68, .35) 60%, transparent 72%);
-    mix-blend-mode: screen;
+    z-index: 0;
 }
 
-#ash {
+#particles {
     position: fixed;
     inset: 0;
-    z-index: 1;
     pointer-events: none;
+    z-index: 0;
 }
-
-/* ---------- side text ---------- */
-
-.side {
-    position: fixed;
-    left: 26px;
-    top: 50%;
-    z-index: 7;
-    writing-mode: vertical-rl;
-    font: 8px var(--mono);
-    letter-spacing: 6px;
-    color: rgba(106, 106, 106, .5);
-    transform: translateY(-50%) rotate(180deg);
-    user-select: none;
-}
-
-/* ---------- header ---------- */
 
 header {
-    position: fixed;
-    top: 32px; left: 0; right: 0;
-    z-index: 7;
+    position: relative;
+    z-index: 2;
     display: flex;
     justify-content: space-between;
-    padding: 0 8%;
-    color: #4a4a4a;
-    font: 10px var(--mono);
+    padding: 32px 8%;
+    color: #505050;
+    font: 10px monospace;
     letter-spacing: 2px;
 }
 
-header .brand { color: #5c5c5c; }
-header .brand em { color: var(--blood); font-style: normal; }
-#current-date { color: #7d323f; animation: flicker 5s infinite; }
-
-/* ---------- stage ---------- */
-
-.stage {
-    position: relative;
+main {
+    position: absolute;
+    top: 47%;
+    left: 12%;
+    transform: translateY(-50%);
     z-index: 2;
-    min-height: 100svh;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, .82fr);
-    align-items: center;
-    gap: 5vw;
-    padding: 0 8% 0 9%;
+    animation: appear 1.5s ease both;
 }
 
-main { max-width: 520px; padding-bottom: 2vh; }
-
-.eyebrow {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font: 9px var(--mono);
+.date {
+    color: #873b46;
+    font: 10px monospace;
     letter-spacing: 4px;
-    color: var(--blood);
-    margin-bottom: 26px;
-    animation: flicker 7s infinite;
-}
-.eyebrow::after {
-    content: "";
-    flex: 1;
-    height: 1px;
-    background: linear-gradient(to right, var(--blood-dim), transparent);
+    margin-bottom: 35px;
+    animation: flicker 5s infinite;
 }
 
 h1 {
-    font-family: var(--serif);
-    font-size: clamp(34px, 5.4vw, 66px);
+    font-family: Georgia, serif;
+    font-size: clamp(38px, 8vw, 75px);
     font-weight: normal;
-    line-height: 1.28;
+    line-height: 1.35;
     letter-spacing: 1px;
-    color: var(--bone);
-    text-shadow: 0 0 30px rgba(120, 0, 20, .18);
+    color: #dedede;
+    text-shadow: 0 0 25px rgba(120, 0, 20, .12);
 }
-
-h1 .line { display: block; white-space: pre; }
-h1 .line:last-child { color: #c9c9c9; }
-h1 .line:last-child::after {
-    content: "";
-    display: inline-block;
-    width: .1em;
-    height: .82em;
-    margin-left: .12em;
-    vertical-align: -.02em;
-    background: var(--blood);
-    opacity: 0;
-    animation: caret 1.15s steps(2) infinite 1.2s;
-}
-
-.rule {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin: 28px 0 26px;
-    width: 34px;
-    overflow: hidden;
-    transition: width .7s cubic-bezier(.2, .8, .2, 1);
-    color: var(--blood);
-    font: 9px var(--mono);
-    letter-spacing: 4px;
-}
-main:hover .rule { width: 150px; }
-.rule .bar { flex: none; width: 34px; height: 1px; background: var(--blood-dim); }
-.rule .node { opacity: .8; animation: node 3.5s ease-in-out infinite; }
-.rule .node:nth-child(2) { animation-delay: .3s; }
-.rule .node:nth-child(3) { animation-delay: .6s; }
 
 .message {
-    color: #6f6f6f;
-    font-family: var(--mono);
+    color: #666;
     font-size: 12px;
-    line-height: 2.05;
-    letter-spacing: .3px;
-    max-width: 42ch;
-    opacity: 0;
-    filter: blur(6px);
-    transition: opacity 1.4s ease, filter 1.4s ease, transform 1.4s cubic-bezier(.2,.8,.2,1);
-    transform: translateY(10px);
-}
-.message.in { opacity: 1; filter: blur(0); transform: none; }
-.message .w { display: inline-block; opacity: 0; transition: opacity .5s ease; }
-.message.in .w { opacity: 1; }
-
-.sig {
-    margin-top: 26px;
-    font: 9px var(--mono);
-    letter-spacing: 3px;
-    color: #464646;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-.sig .blink {
-    width: 6px; height: 11px;
-    background: var(--blood);
-    animation: caret 1.05s steps(2) infinite;
+    line-height: 2;
+    margin-top: 30px;
+    max-width: 340px;
 }
 
-/* ---------- ascii panel ---------- */
-
-.panel {
-    position: relative;
-    justify-self: end;
-    width: 100%;
-    max-width: 300px;
-    border: 1px solid var(--blood-dim);
-    padding: 16px 16px 14px;
-    background:
-        linear-gradient(180deg, rgba(139, 52, 68, .05), transparent 60%),
-        rgba(255, 255, 255, .008);
-    animation: panelIn 1.6s cubic-bezier(.2,.8,.2,1) both;
+.divider {
+    width: 35px;
+    height: 1px;
+    background: #78333e;
+    margin-top: 30px;
+    transition: width .5s ease;
 }
 
-.panel::before,
-.panel::after {
-    content: "";
-    position: absolute;
-    inset: 5px;
-    border: 1px solid rgba(139, 52, 68, .08);
-    pointer-events: none;
+main:hover .divider {
+    width: 90px;
 }
-.panel::after { inset: -1px; border-color: transparent; }
-
-.panel .tick {
-    position: absolute;
-    font: 10px/1 var(--mono);
-    color: var(--blood);
-    opacity: .8;
-}
-.panel .tick.a { top: -6px; left: -4px; }
-.panel .tick.b { top: -6px; right: -4px; }
-.panel .tick.c { bottom: -6px; left: -4px; }
-.panel .tick.d { bottom: -6px; right: -4px; }
-
-.panel-head {
-    display: flex;
-    justify-content: space-between;
-    font: 8px var(--mono);
-    letter-spacing: 3px;
-    color: #4d4d4d;
-    margin-bottom: 14px;
-}
-.panel-head .live { color: var(--blood); animation: flicker 4s infinite; }
-
-pre.skull {
-    font: 10px/1.22 var(--mono);
-    white-space: pre;
-    color: #b4b4b4;
-    background: linear-gradient(165deg, #d8d8d8 0%, #9a9a9a 45%, #6d2b36 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    filter: drop-shadow(0 0 14px rgba(139, 52, 68, .3));
-    margin: 2px 0 16px;
-    animation: breathe 7s ease-in-out infinite;
-}
-pre.skull span { display: block; white-space: pre; }
-
-.readouts {
-    display: grid;
-    gap: 6px;
-    border-top: 1px solid rgba(139, 52, 68, .14);
-    padding-top: 12px;
-    font: 8px var(--mono);
-    letter-spacing: 2px;
-}
-.readouts div { display: flex; justify-content: space-between; color: #454545; }
-.readouts b { font-weight: normal; color: #8d8d8d; }
-.readouts b.warn { color: var(--blood); }
-
-/* ---------- footer ---------- */
 
 footer {
     position: fixed;
-    bottom: 28px;
-    left: 0; right: 0;
-    z-index: 7;
-    display: flex;
-    justify-content: space-between;
-    padding: 0 8%;
-    color: var(--ash-dim);
-    font: 9px var(--mono);
+    bottom: 30px;
+    left: 8%;
+    z-index: 2;
+    color: #393939;
+    font: 9px monospace;
     letter-spacing: 3px;
 }
-footer .hint { color: #2f2f2f; }
-footer .hint kbd {
-    font: inherit;
-    color: #5a5a5a;
-    border: 1px solid #262626;
-    padding: 1px 4px;
+
+.dot {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    background: #85404a;
+    border-radius: 50%;
+    opacity: .5;
+    animation: float linear infinite;
 }
-
-/* ---------- watermark ---------- */
-
-.watermark {
-    position: fixed;
-    right: 2vw;
-    bottom: -9vh;
-    z-index: 0;
-    font: 62vh/1 var(--serif);
-    color: rgba(139, 52, 68, .045);
-    pointer-events: none;
-    user-select: none;
-    animation: breathe 14s ease-in-out infinite;
-}
-
-/* ---------- click ripple ---------- */
 
 .ripple {
     position: fixed;
-    width: 10px; height: 10px;
-    margin: -5px 0 0 -5px;
-    border: 1px solid rgba(139, 52, 68, .9);
+    width: 8px;
+    height: 8px;
+    border: 1px solid #8b3444;
     border-radius: 50%;
     pointer-events: none;
-    z-index: 9;
-    animation: ripple .9s cubic-bezier(.15,.7,.3,1) forwards;
-}
-.ripple::after {
-    content: "";
-    position: absolute;
-    inset: -1px;
-    border: 1px solid rgba(139, 52, 68, .35);
-    border-radius: 50%;
-    animation: ripple 1.2s cubic-bezier(.15,.7,.3,1) forwards;
+    z-index: 10;
+    animation: ripple .8s ease-out forwards;
 }
 
-/* ---------- keyframes ---------- */
-
-@keyframes caret { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
-@keyframes flicker {
-    0%, 93%, 95.5%, 100% { opacity: 1; }
-    94% { opacity: .35; }
-    94.6% { opacity: .8; }
-}
-@keyframes frameFlicker {
-    0%, 88%, 100% { opacity: .55; }
-    90% { opacity: .15; }
-    92% { opacity: .8; }
-}
-@keyframes sweep {
-    0% { transform: translateY(-160px); }
-    100% { transform: translateY(100vh); }
-}
-@keyframes grain {
-    0% { transform: translate(0, 0); }
-    20% { transform: translate(-3%, 2%); }
-    40% { transform: translate(2%, -3%); }
-    60% { transform: translate(-2%, -2%); }
-    80% { transform: translate(3%, 1%); }
-    100% { transform: translate(0, 0); }
-}
-@keyframes breathe {
-    0%, 100% { opacity: .82; }
-    50% { opacity: 1; }
-}
-@keyframes node {
-    0%, 100% { opacity: .25; }
-    50% { opacity: 1; }
-}
-@keyframes panelIn {
-    from { opacity: 0; transform: translateY(16px); filter: blur(8px); }
-    to { opacity: 1; transform: none; filter: blur(0); }
-}
-@keyframes ripple {
-    to { width: 90px; height: 90px; margin: -45px 0 0 -45px; opacity: 0; }
-}
-
-/* ---------- responsive ---------- */
-
-@media (max-width: 980px) {
-    .stage {
-        grid-template-columns: 1fr;
-        padding: 0 8%;
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: translateY(-43%);
+        filter: blur(5px);
     }
-    .panel { display: none; }
-    .side { display: none; }
-    main { max-width: 100%; }
+    to {
+        opacity: 1;
+        transform: translateY(-50%);
+        filter: blur(0);
+    }
 }
 
-@media (max-width: 600px) {
-    header, footer { padding: 0 7%; }
-    .stage { padding: 0 7%; }
-    h1 { font-size: clamp(30px, 9vw, 42px); }
-    .message { font-size: 11px; line-height: 1.95; }
-    .watermark { font-size: 46vh; right: -6vw; }
-    footer .hint { display: none; }
+@keyframes flicker {
+    0%, 94%, 96%, 100% { opacity: 1; }
+    95% { opacity: .4; }
 }
 
-@media (prefers-reduced-motion: reduce) {
+@keyframes float {
+    from {
+        transform: translateY(0);
+        opacity: 0;
+    }
+    20% { opacity: .5; }
+    to {
+        transform: translateY(-100vh);
+        opacity: 0;
+    }
+}
+
+@keyframes ripple {
+    to {
+        width: 65px;
+        height: 65px;
+        opacity: 0;
+        transform: translate(-50%, -50%);
+    }
+}
+
+@media(max-width: 600px) {
+    header {
+        padding: 25px 7%;
+    }
+
+    main {
+        left: 7%;
+        right: 7%;
+    }
+
+    footer {
+        left: 7%;
+    }
+}
+
+@media(prefers-reduced-motion: reduce) {
     *, *::before, *::after {
         animation-duration: .01ms !important;
         animation-iteration-count: 1 !important;
         transition-duration: .01ms !important;
     }
-    .message { opacity: 1; filter: none; transform: none; }
-    .message .w { opacity: 1; }
 }
 </style>
 </head>
 
 <body>
 
-<div id="glow"></div>
-<div id="core"></div>
-<canvas id="ash"></canvas>
-
-<div class="watermark" aria-hidden="true">†</div>
-<div class="vignette"></div>
-<div class="scanlines"></div>
-<div class="scanbar"></div>
-<div class="grain"></div>
-
-<div class="frame" aria-hidden="true">
-    <i>+</i><i>+</i><i>+</i><i>+</i>
-    <b class="tl">NOTE — 001</b>
-    <b class="br">MEMENTO MORI</b>
-</div>
-
-<div class="side" aria-hidden="true">THE END IS A DOOR</div>
+<div id="light"></div>
+<div id="particles"></div>
 
 <header>
-    <span class="brand"><em>†</em> S U I C I D E</span>
+    <span>S U I C I D E</span>
     <span id="current-date">-- — --</span>
 </header>
 
-<div class="stage">
-    <main>
-        <div class="eyebrow">A NOTE</div>
+<main>
+    <div class="date">A NOTE</div>
 
-        <h1 aria-label="i wish it was different.">
-            <span class="line" data-text="𝖎 𝖜𝖎𝖘𝖍"></span>
-            <span class="line" data-text="𝖎𝖙 𝖜𝖆𝖘"></span>
-            <span class="line" data-text="𝖉𝖎𝖋𝖋𝖊𝖗𝖊𝖓𝖙."></span>
-        </h1>
+    <h1>
+        𝖎 𝖜𝖎𝖘𝖍<br>
+        𝖎𝖙 𝖜𝖆𝖘<br>
+        𝖉𝖎𝖋𝖋𝖊𝖗𝖊𝖓𝖙.
+    </h1>
 
-        <div class="rule" aria-hidden="true">
-            <span class="bar"></span>
-            <span class="node">·</span>
-            <span class="node">·</span>
-            <span class="node">·</span>
-        </div>
+    <p class="message">
+        𝖊𝖛𝖊𝖗𝖞 𝖉𝖆𝖞 𝖎 𝖋𝖎𝖓𝖉 𝖒𝖞𝖘𝖊𝖑𝖋 𝖙𝖍𝖎𝖓𝖐𝖎𝖓𝖌 𝖆𝖇𝖔𝖚𝖙 𝖊𝖓𝖉𝖎𝖓𝖌 𝖒𝖞 𝖑𝖎𝖋𝖊, 𝖆𝖓𝖉 𝖙𝖍𝖔𝖘𝖊 𝖙𝖍𝖔𝖚𝖌𝖍𝖙𝖘 𝖘𝖊𝖊𝖒 𝖙𝖔 𝖇𝖊𝖈𝖔𝖒𝖊 𝖒𝖔𝖗𝖊 𝖋𝖗𝖊𝖖𝖚𝖊𝖓𝖙 𝖆𝖘 𝖙𝖎𝖒𝖊 𝖌𝖔𝖊𝖘 𝖔𝖓. 𝖎𝖙'𝖘 𝖇𝖊𝖈𝖔𝖒𝖎𝖓𝖌 𝖉𝖎𝖋𝖋𝖎𝖈𝖚𝖑𝖙 𝖙𝖔 𝖌𝖔 𝖙𝖍𝖗𝖔𝖚𝖌𝖍 𝖊𝖛𝖊𝖗𝖞 𝖉𝖆𝖞 𝖜𝖎𝖙𝖍 𝖙𝖍𝖊𝖘𝖊 𝖙𝖍𝖔𝖚𝖌𝖍𝖙𝖘 𝖈𝖔𝖓𝖘𝖙𝖆𝖓𝖙𝖑𝖞 𝖔𝖓 𝖒𝖞 𝖒𝖎𝖓𝖉. 𝖎 𝖉𝖔𝖓'𝖙 𝖐𝖓𝖔𝖜 𝖜𝖍𝖆𝖙 𝖙𝖔 𝖉𝖔 𝖆𝖓𝖞𝖒𝖔𝖗𝖊, 𝖔𝖗 𝖍𝖔𝖜 𝖒𝖚𝖈𝖍 𝖑𝖔𝖓𝖌𝖊𝖗 𝖎 𝖈𝖆𝖓 𝖐𝖊𝖊𝖕 𝖉𝖊𝖆𝖑𝖎𝖓𝖌 𝖜𝖎𝖙𝖍 𝖋𝖊𝖊𝖑𝖎𝖓𝖌 𝖙𝖍𝖎𝖘 𝖜𝖆𝖞. 𝖎𝖙'𝖘 𝖆𝖋𝖋𝖊𝖈𝖙𝖎𝖓𝖌 𝖒𝖊 𝖒𝖔𝖗𝖊 𝖙𝖍𝖆𝖓 𝖎 𝖐𝖓𝖔𝖜 𝖍𝖔𝖜 𝖙𝖔 𝖊𝖝𝖕𝖑𝖆𝖎𝖓, 𝖆𝖓𝖉 𝖎 𝖉𝖔𝖓'𝖙 𝖐𝖓𝖔𝖜 𝖍𝖔𝖜 𝖙𝖔 𝖆𝖘𝖐 𝖋𝖔𝖗 𝖍𝖊𝖑𝖕 𝖆𝖓𝖞𝖒𝖔𝖗𝖊.
+    </p>
 
-        <p class="message" id="message">every day i find myself thinking about ending my life, and those thoughts seem to become more frequent as time goes on. it's becoming difficult to go through every day with these thoughts constantly on my mind. i don't know what to do anymore, or how much longer i can keep dealing with feeling this way. it's affecting me more than i know how to explain, and i don't know how to ask for help anymore.</p>
+    <div class="divider"></div>
+</main>
 
-        <div class="sig">
-            <span>— SIGNED, NO ONE</span>
-            <span class="blink"></span>
-        </div>
-    </main>
-
-    <aside class="panel" aria-hidden="true">
-        <span class="tick a">+</span>
-        <span class="tick b">+</span>
-        <span class="tick c">+</span>
-        <span class="tick d">+</span>
-
-        <div class="panel-head">
-            <span>FIG. 01</span>
-            <span class="live">● REC</span>
-        </div>
-
-        <pre class="skull" id="skull"></pre>
-
-        <div class="readouts">
-            <div><span>TIME</span><b id="elapsed">00:00</b></div>
-            <div><span>BREATHS</span><b id="breaths">000</b></div>
-            <div><span>STATUS</span><b class="warn">STILL HERE</b></div>
-        </div>
-    </aside>
-</div>
-
-<footer>
-    <span>© SUICIDE — 2026</span>
-    <span class="hint"><kbd>r</kbd> REPLAY</span>
-</footer>
+<footer>© SUICIDE — 2026</footer>
 
 <script>
-(() => {
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const GLYPHS = "!<>-_\\/[]{}=+*^?#%&$@|~¬:;".split("");
+const light = document.getElementById("light");
+const particles = document.getElementById("particles");
+const dateElement = document.getElementById("current-date");
 
-    const rand = n => Math.floor(Math.random() * n);
-    const glyph = () => GLYPHS[rand(GLYPHS.length)];
+function updateDate() {
+    const now = new Date();
 
-    /* ---------- date ---------- */
-    const dateEl = document.getElementById("current-date");
-    const stamp = () => {
-        const d = new Date();
-        dateEl.textContent =
-            String(d.getMonth() + 1).padStart(2, "0") + " — " +
-            String(d.getDate()).padStart(2, "0");
-    };
-    stamp();
+    const month = String(now.getMonth() + 1).padStart(2, "0");
+    const day = String(now.getDate()).padStart(2, "0");
 
-    /* ---------- scramble engine ---------- */
-    function scramble(el, text, { dur = 900, delay = 0, hold = 0.55 } = {}) {
-        return new Promise(resolve => {
-            const chars = Array.from(text);
-            if (reduce) { el.textContent = text; return resolve(); }
+    dateElement.textContent = `${month} — ${day}`;
+}
 
-            const start = performance.now() + delay;
-            const step = now => {
-                if (now < start) return requestAnimationFrame(step);
+updateDate();
 
-                const p = Math.min(1, (now - start) / dur);
-                const settled = Math.floor(p / hold * chars.length);
-                let out = "";
+document.addEventListener("mousemove", e => {
+    light.style.left = e.clientX + "px";
+    light.style.top = e.clientY + "px";
+});
 
-                for (let i = 0; i < chars.length; i++) {
-                    if (i < settled) out += chars[i];
-                    else if (chars[i] === " ") out += " ";
-                    else out += glyph();
-                }
+for (let i = 0; i < 35; i++) {
+    const dot = document.createElement("div");
+    dot.className = "dot";
 
-                el.textContent = out;
+    dot.style.left = Math.random() * 100 + "vw";
+    dot.style.top = Math.random() * 100 + "vh";
+    dot.style.animationDuration = (12 + Math.random() * 20) + "s";
+    dot.style.animationDelay = (-Math.random() * 20) + "s";
 
-                if (p < 1) requestAnimationFrame(step);
-                else { el.textContent = text; resolve(); }
-            };
-            requestAnimationFrame(step);
-        });
-    }
+    particles.appendChild(dot);
+}
 
-    /* ---------- skull ---------- */
-    const SKULL = [
-        "        .---------.",
-        "       /           \\",
-        "      |  .-.   .-.  |",
-        "      | (   ) (   ) |",
-        "      |  '-'   '-'  |",
-        "      |      .-.    |",
-        "      |     (   )   |",
-        "      |      '-'    |",
-        "       \\   .----.  /",
-        "        \\ /      \\/",
-        "         | |||| |",
-        "         | |||| |",
-        "          \\    /",
-        "           '--'"
-    ];
+document.addEventListener("click", e => {
+    const ripple = document.createElement("div");
+    ripple.className = "ripple";
+    ripple.style.left = e.clientX + "px";
+    ripple.style.top = e.clientY + "px";
 
-    const skullEl = document.getElementById("skull");
-    const rows = SKULL.map(() => {
-        const s = document.createElement("span");
-        skullEl.appendChild(s);
-        return s;
-    });
+    document.body.appendChild(ripple);
 
-    /* ---------- message words ---------- */
-    const messageEl = document.getElementById("message");
-    const words = messageEl.textContent.trim().split(/\s+/);
-    messageEl.textContent = "";
-    const wordEls = words.map(w => {
-        const s = document.createElement("span");
-        s.className = "w";
-        s.textContent = w;
-        messageEl.appendChild(s);
-        messageEl.appendChild(document.createTextNode(" "));
-        return s;
-    });
-
-    /* ---------- reveal sequence ---------- */
-    const lines = [...document.querySelectorAll("h1 .line")];
-
-    async function reveal() {
-        lines.forEach(l => l.textContent = "");
-
-        const tasks = lines.map((line, i) =>
-            scramble(line, line.dataset.text, {
-                dur: 1100,
-                delay: 200 + i * 340
-            })
-        );
-
-        if (!reduce) {
-            rows.forEach((r, i) =>
-                scramble(r, SKULL[i], { dur: 620, delay: 120 + i * 55, hold: 0.45 })
-            );
-        } else {
-            rows.forEach((r, i) => r.textContent = SKULL[i]);
-        }
-
-        await Promise.all(tasks);
-
-        if (reduce) {
-            messageEl.classList.add("in");
-            wordEls.forEach(w => w.style.opacity = 1);
-            return;
-        }
-
-        messageEl.classList.add("in");
-        wordEls.forEach((w, i) => {
-            w.style.transitionDelay = (i * 22) + "ms";
-            w.style.opacity = 1;
-        });
-    }
-
-    reveal();
-
-    /* ---------- cursor light ---------- */
-    const glow = document.getElementById("glow");
-    const core = document.getElementById("core");
-
-    const target = { x: innerWidth / 2, y: innerHeight / 2 };
-    const soft = { x: target.x, y: target.y };
-    const sharp = { x: target.x, y: target.y };
-
-    addEventListener("mousemove", e => {
-        target.x = e.clientX;
-        target.y = e.clientY;
-    }, { passive: true });
-
-    addEventListener("mouseleave", () => {
-        glow.style.opacity = 0;
-        core.style.opacity = 0;
-    });
-    addEventListener("mouseenter", () => {
-        glow.style.opacity = 1;
-        core.style.opacity = 1;
-    });
-
-    /* ---------- canvas: ash, trail, bursts ---------- */
-    const canvas = document.getElementById("ash");
-    const ctx = canvas.getContext("2d");
-    let W = 0, H = 0, dpr = 1;
-
-    const resize = () => {
-        dpr = Math.min(devicePixelRatio || 1, 2);
-        W = innerWidth;
-        H = innerHeight;
-        canvas.width = W * dpr;
-        canvas.height = H * dpr;
-        canvas.style.width = W + "px";
-        canvas.style.height = H + "px";
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-    resize();
-    addEventListener("resize", resize);
-
-    const ash = Array.from({ length: 60 }, () => ({
-        x: Math.random() * W,
-        y: Math.random() * H,
-        r: Math.random() * 1.2 + .35,
-        vy: -(Math.random() * .22 + .05),
-        vx: (Math.random() - .5) * .16,
-        a: Math.random() * .35 + .1,
-        warm: Math.random() > .55
-    }));
-
-    const trail = [];
-    const bursts = [];
-    let lastX = target.x, lastY = target.y;
-
-    addEventListener("mousemove", e => {
-        const dx = e.clientX - lastX;
-        const dy = e.clientY - lastY;
-        if (dx * dx + dy * dy > 3000 && trail.length < 26) {
-            trail.push({
-                x: e.clientX,
-                y: e.clientY,
-                ch: glyph(),
-                life: 1,
-                vy: -.28 - Math.random() * .3
-            });
-            lastX = e.clientX;
-            lastY = e.clientY;
-        }
-    }, { passive: true });
-
-    addEventListener("click", e => {
-        const ring = document.createElement("div");
-        ring.className = "ripple";
-        ring.style.left = e.clientX + "px";
-        ring.style.top = e.clientY + "px";
-        document.body.appendChild(ring);
-        setTimeout(() => ring.remove(), 1300);
-
-        for (let i = 0; i < 16; i++) {
-            const ang = (Math.PI * 2 * i) / 16 + Math.random() * .4;
-            const spd = 1.2 + Math.random() * 3;
-            bursts.push({
-                x: e.clientX,
-                y: e.clientY,
-                vx: Math.cos(ang) * spd,
-                vy: Math.sin(ang) * spd,
-                ch: glyph(),
-                life: 1
-            });
-        }
-    });
-
-    let last = performance.now();
-
-    function frame(now) {
-        const dt = Math.min((now - last) / 16.67, 2.5);
-        last = now;
-
-        soft.x += (target.x - soft.x) * .055 * dt;
-        soft.y += (target.y - soft.y) * .055 * dt;
-        sharp.x += (target.x - sharp.x) * .22 * dt;
-        sharp.y += (target.y - sharp.y) * .22 * dt;
-
-        glow.style.transform = `translate(${soft.x}px, ${soft.y}px) translate(-50%, -50%)`;
-        core.style.transform = `translate(${sharp.x}px, ${sharp.y}px) translate(-50%, -50%)`;
-
-        ctx.clearRect(0, 0, W, H);
-
-        for (const p of ash) {
-            p.x += p.vx * dt;
-            p.y += p.vy * dt;
-            if (p.y < -10) { p.y = H + 10; p.x = Math.random() * W; }
-            if (p.x < -10) p.x = W + 10;
-            if (p.x > W + 10) p.x = -10;
-
-            ctx.beginPath();
-            ctx.fillStyle = p.warm
-                ? `rgba(139, 52, 68, ${p.a})`
-                : `rgba(190, 190, 190, ${p.a * .55})`;
-            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-            ctx.fill();
-        }
-
-        ctx.font = "11px ui-monospace, monospace";
-        ctx.textAlign = "center";
-
-        for (let i = trail.length - 1; i >= 0; i--) {
-            const t = trail[i];
-            t.life -= .012 * dt;
-            t.y += t.vy * dt;
-            if (t.life <= 0) { trail.splice(i, 1); continue; }
-            ctx.fillStyle = `rgba(139, 52, 68, ${t.life * .55})`;
-            ctx.fillText(t.ch, t.x, t.y);
-        }
-
-        for (let i = bursts.length - 1; i >= 0; i--) {
-            const b = bursts[i];
-            b.life -= .018 * dt;
-            b.x += b.vx * dt;
-            b.y += b.vy * dt;
-            b.vy += .045 * dt;
-            b.vx *= .985;
-            if (b.life <= 0) { bursts.splice(i, 1); continue; }
-            ctx.fillStyle = `rgba(222, 222, 222, ${b.life * .7})`;
-            ctx.fillText(b.ch, b.x, b.y);
-        }
-
-        requestAnimationFrame(frame);
-    }
-    requestAnimationFrame(frame);
-
-    /* ---------- readouts ---------- */
-    const elapsedEl = document.getElementById("elapsed");
-    const breathsEl = document.getElementById("breaths");
-    const t0 = Date.now();
-
-    setInterval(() => {
-        const s = Math.floor((Date.now() - t0) / 1000);
-        elapsedEl.textContent =
-            String(Math.floor(s / 60)).padStart(2, "0") + ":" +
-            String(s % 60).padStart(2, "0");
-    }, 1000);
-
-    let breaths = 0;
-    (function breathe() {
-        breaths++;
-        breathsEl.textContent = String(breaths).padStart(3, "0");
-        setTimeout(breathe, 3600 + Math.random() * 1400);
-    })();
-
-    /* ---------- replay ---------- */
-    addEventListener("keydown", e => {
-        if (e.key.toLowerCase() !== "r") return;
-        messageEl.classList.remove("in");
-        wordEls.forEach(w => {
-            w.style.transitionDelay = "0ms";
-            w.style.opacity = 0;
-        });
-        setTimeout(reveal, 220);
-    });
-})();
+    setTimeout(() => ripple.remove(), 900);
+});
 </script>
 
 </body>
